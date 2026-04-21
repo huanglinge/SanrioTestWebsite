@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>测测你像哪个三丽鸥角色</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #ffe9f4 0%, #ffe0ee 100%);
+            color: #5e2a4a;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ffb7c5;
+            color: #9e2d5b;
+            font-weight: 600;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #e85d8b;
+            letter-spacing: -0.01em;
+        }
+
+        .subhead {
+            color: #b35d7c;
+            margin-top: 0.5rem;
+        }
+
+        .card {
+            background: rgba(255, 248, 250, 0.95);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #ffd9e6;
+        }
+
+        /* 开场纯文字滚动层 */
+        .sanrio-intro {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 240, 245, 0.96);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease;
+        }
+
+        .sanrio-intro.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .text-roll-container {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            margin-bottom: 2rem;
+        }
+
+        .rolling-text {
+            display: inline-block;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #e85d8b;
+            letter-spacing: 4px;
+            animation: scrollText 12s linear infinite;
+        }
+
+        @keyframes scrollText {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .intro-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #e85d8b;
+            margin: 1rem 0;
+        }
+
+        .start-btn-large {
+            background: #e85d8b;
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 3rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(232,93,139,0.4);
+            transition: 0.2s;
+            margin-top: 1rem;
+        }
+
+        .start-btn-large:hover {
+            background: #d14776;
+            transform: scale(0.96);
+        }
+
+        /* 测试界面 */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1.8rem;
+            gap: 1rem;
+        }
+
+        .progress-track {
+            flex: 1;
+            height: 6px;
+            background: #ffd0df;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #e85d8b;
+            transition: width 0.3s;
+        }
+
+        .q-counter {
+            background: #ffe0eb;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #b3456a;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 1rem 0 1.8rem;
+            color: #4a2538;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .option-item {
+            background: white;
+            border: 1px solid #ffc0d0;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-item:hover {
+            background: #fff0f5;
+            border-color: #e85d8b;
+            transform: translateX(6px);
+        }
+
+        .option-item.selected {
+            background: #ffe0f0;
+            border-color: #e85d8b;
+            box-shadow: 0 4px 10px rgba(232,93,139,0.2);
+        }
+
+        .option-prefix {
+            font-weight: 700;
+            color: #e85d8b;
+            width: 28px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: #ffdce8;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #e85d8b;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d14776;
+        }
+
+        /* 结果页 */
+        .result-section {
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .character-icon {
+            font-size: 5rem;
+            margin: 0.5rem 0;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.1));
+        }
+
+        .character-name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #d14776;
+        }
+
+        .character-desc {
+            background: #fff0f5;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+
+        .traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .trait-badge {
+            background: #ffd6e3;
+            padding: 0.3rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #a13356;
+        }
+
+        .restart-btn {
+            background: #b35d7c;
+            color: white;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            border: none;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #c2859b;
+            margin-top: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 640px) {
+            .card { padding: 1.2rem; }
+            .question-text { font-size: 1.2rem; }
+            .rolling-text { font-size: 1.2rem; letter-spacing: 2px; }
+            .intro-title { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="sanrio-intro" id="introOverlay">
+    <div class="text-roll-container">
+        <div class="rolling-text" id="rollingText">
+            Hello Kitty · My Melody · Kuromi · Cinnamoroll · Pompompurin · Badtz-Maru · Little Twin Stars · Chococat · Tuxedo Sam · Pekkle · Keroppi · Melody
+        </div>
+    </div>
+    <div class="intro-title">✨ 三丽鸥的魔法世界 ✨</div>
+    <button class="start-btn-large" id="startIntroBtn"><i class="fas fa-heart"></i> 开始测试 <i class="fas fa-star"></i></button>
+    <p style="margin-top:1rem; font-size:0.8rem; color:#c2859b;">点击开启你的角色匹配之旅</p>
+</div>
+
+<div class="container" id="mainContent" style="opacity:0; transition: opacity 0.5s;">
+    <div class="hero">
+        
+        <h1>测测你像三丽鸥哪个角色</h1>
+       
+    </div>
+    <div class="card" id="appCard">
+        <div id="dynamicContent"></div>
+    </div>
+    <footer>🎀 每个角色都有独特光芒，你也是 🎀</footer>
+</div>
+
+<script>
+    // ---------- 15道趣味题目（日常选择，匹配三丽鸥角色性格）----------
+    const questions = [
+        {
+            text: "周末早上醒来，你的第一反应是？",
+            options: [
+                { text: "赖床到中午，抱着玩偶继续睡", scores: { melody: 2, kuromi: 1, cinnamoroll: 2, pompompurin: 3, helloKitty: 1, mymelody: 2, badtzmaru: 0, littleTwinStars: 2, chococat: 1, tuxedosam: 1, pekkle: 2, keroppi: 1 } },
+                { text: "立刻起床做早餐，享受阳光", scores: { helloKitty: 3, mymelody: 2, tuxedosam: 2, chococat: 2, littleTwinStars: 1, melody: 0, kuromi: 1, cinnamoroll: 2, pompompurin: 1, badtzmaru: 0, pekkle: 1, keroppi: 2 } },
+                { text: "约朋友出去玩，绝不浪费假期", scores: { pompompurin: 3, kuromi: 2, keroppi: 2, badtzmaru: 2, pekkle: 2, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, chococat: 0, tuxedosam: 1, melody: 1 } },
+                { text: "躺在床上刷手机、看剧", scores: { badtzmaru: 3, kuromi: 2, pompompurin: 1, melody: 2, cinnamoroll: 1, helloKitty: 0, mymelody: 1, littleTwinStars: 2, chococat: 1, tuxedosam: 0, pekkle: 1, keroppi: 0 } }
+            ]
+        },
+        {
+            text: "你更喜欢哪种甜点？",
+            options: [
+                { text: "草莓蛋糕，粉粉嫩嫩", scores: { helloKitty: 3, mymelody: 3, melody: 2, cinnamoroll: 2, pompompurin: 1, kuromi: 1, littleTwinStars: 2, chococat: 1, tuxedosam: 2, pekkle: 1, keroppi: 1, badtzmaru: 0 } },
+                { text: "巧克力熔岩，浓郁醇厚", scores: { chococat: 3, kuromi: 2, badtzmaru: 2, pompompurin: 1, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, pekkle: 1, keroppi: 1, melody: 0 } },
+                { text: "布丁，软软滑滑", scores: { pompompurin: 3, cinnamoroll: 2, pekkle: 2, keroppi: 2, mymelody: 1, helloKitty: 1, melody: 1, littleTwinStars: 1, tuxedosam: 1, chococat: 1, kuromi: 0, badtzmaru: 0 } },
+                { text: "冰淇淋，冰凉清爽", scores: { littleTwinStars: 3, cinnamoroll: 2, pekkle: 2, keroppi: 2, helloKitty: 1, mymelody: 1, melody: 1, pompompurin: 1, tuxedosam: 1, chococat: 1, kuromi: 0, badtzmaru: 0 } }
+            ]
+        },
+        {
+            text: "你的穿搭风格更偏向？",
+            options: [
+                { text: "甜美可爱，蝴蝶结和蕾丝", scores: { helloKitty: 3, mymelody: 3, melody: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 1, pekkle: 1, keroppi: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "暗黑酷炫，带点小叛逆", scores: { kuromi: 3, badtzmaru: 3, chococat: 1, pompompurin: 0, melody: 1, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0 } },
+                { text: "简约舒适，纯色基础款", scores: { chococat: 2, tuxedosam: 2, pekkle: 2, keroppi: 2, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, pompompurin: 1, melody: 1, kuromi: 0, badtzmaru: 0 } },
+                { text: "活泼运动，亮色系", scores: { pompompurin: 2, keroppi: 2, pekkle: 2, littleTwinStars: 2, cinnamoroll: 1, helloKitty: 1, mymelody: 1, melody: 1, tuxedosam: 1, chococat: 1, kuromi: 0, badtzmaru: 0 } }
+            ]
+        },
+        {
+            text: "朋友约你出去玩，你第一反应是？",
+            options: [
+                { text: "兴奋答应，马上开始计划", scores: { pompompurin: 3, kuromi: 2, keroppi: 2, pekkle: 2, helloKitty: 2, mymelody: 2, cinnamoroll: 1, littleTwinStars: 1, melody: 1, tuxedosam: 1, chococat: 1, badtzmaru: 0 } },
+                { text: "有点犹豫，想在家休息", scores: { melody: 2, badtzmaru: 2, chococat: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 1, pekkle: 1, keroppi: 1, helloKitty: 0, mymelody: 0, pompompurin: 0, kuromi: 0 } },
+                { text: "看心情，可能临时放鸽子", scores: { badtzmaru: 3, kuromi: 2, melody: 1, pompompurin: 0, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, chococat: 0, tuxedosam: 0, pekkle: 0, keroppi: 0 } },
+                { text: "直接答应，但希望对方安排一切", scores: { pekkle: 2, keroppi: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 2, mymelody: 1, helloKitty: 1, melody: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } }
+            ]
+        },
+        {
+            text: "你最喜欢的动物是？",
+            options: [
+                { text: "兔子，软萌温顺", scores: { mymelody: 3, helloKitty: 2, melody: 2, cinnamoroll: 1, littleTwinStars: 1, pekkle: 1, keroppi: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0, chococat: 0, tuxedosam: 0 } },
+                { text: "猫咪，优雅又神秘", scores: { helloKitty: 3, chococat: 3, kuromi: 2, badtzmaru: 1, mymelody: 0, melody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0, pompompurin: 0 } },
+                { text: "狗狗，忠诚活泼", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, helloKitty: 0, mymelody: 0, melody: 0, kuromi: 0, badtzmaru: 0, chococat: 0 } },
+                { text: "仓鼠，可爱治愈", scores: { cinnamoroll: 3, littleTwinStars: 2, pekkle: 2, keroppi: 2, tuxedosam: 1, mymelody: 1, helloKitty: 1, melody: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0, chococat: 0 } }
+            ]
+        },
+        {
+            text: "你更相信直觉还是逻辑？",
+            options: [
+                { text: "直觉，我的第六感超准", scores: { melody: 3, littleTwinStars: 2, cinnamoroll: 2, mymelody: 2, pekkle: 2, keroppi: 2, helloKitty: 1, pompompurin: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "逻辑，凡事要有依据", scores: { chococat: 3, tuxedosam: 2, badtzmaru: 2, kuromi: 1, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, pompompurin: 1, pekkle: 1, keroppi: 1, melody: 0 } },
+                { text: "两者结合，灵活应变", scores: { helloKitty: 2, mymelody: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 2, chococat: 2, pompompurin: 1, pekkle: 1, keroppi: 1, melody: 1, kuromi: 1, badtzmaru: 1 } }
+            ]
+        },
+        {
+            text: "在团队中，你通常扮演什么角色？",
+            options: [
+                { text: "领导者，拿主意的人", scores: { kuromi: 2, badtzmaru: 2, helloKitty: 2, pompompurin: 2, tuxedosam: 2, chococat: 2, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, pekkle: 1, keroppi: 1, melody: 0 } },
+                { text: "气氛担当，让大家开心", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, littleTwinStars: 2, cinnamoroll: 2, mymelody: 1, helloKitty: 1, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "默默支持者，配合大家", scores: { melody: 3, cinnamoroll: 2, mymelody: 2, littleTwinStars: 2, tuxedosam: 2, pekkle: 2, keroppi: 2, helloKitty: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "创意提供者，出点子", scores: { chococat: 3, littleTwinStars: 2, keroppi: 2, pekkle: 2, cinnamoroll: 2, mymelody: 1, helloKitty: 1, melody: 1, tuxedosam: 1, pompompurin: 1, kuromi: 1, badtzmaru: 1 } }
+            ]
+        },
+        {
+            text: "你最喜欢的颜色是？",
+            options: [
+                { text: "粉色，温柔梦幻", scores: { helloKitty: 3, mymelody: 3, melody: 2, cinnamoroll: 2, littleTwinStars: 2, pekkle: 1, keroppi: 1, pompompurin: 1, tuxedosam: 0, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "黑色，酷炫神秘", scores: { kuromi: 3, badtzmaru: 3, chococat: 2, pompompurin: 0, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0, melody: 0 } },
+                { text: "蓝色，宁静清爽", scores: { cinnamoroll: 3, littleTwinStars: 2, keroppi: 2, tuxedosam: 2, pekkle: 2, pompompurin: 1, helloKitty: 1, mymelody: 1, melody: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "黄色，明亮活泼", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, littleTwinStars: 2, cinnamoroll: 1, helloKitty: 1, mymelody: 1, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } }
+            ]
+        },
+        {
+            text: "你如何处理压力？",
+            options: [
+                { text: "找朋友倾诉，求安慰", scores: { mymelody: 3, pompompurin: 2, pekkle: 2, keroppi: 2, helloKitty: 2, melody: 2, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "一个人消化，听音乐或画画", scores: { melody: 3, cinnamoroll: 2, littleTwinStars: 2, chococat: 2, tuxedosam: 2, pekkle: 1, keroppi: 1, helloKitty: 1, mymelody: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "用美食治愈，吃甜品", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, cinnamoroll: 2, helloKitty: 1, mymelody: 1, melody: 1, littleTwinStars: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "睡觉，一睡解千愁", scores: { badtzmaru: 3, kuromi: 2, melody: 2, pompompurin: 1, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, pekkle: 1, keroppi: 1, helloKitty: 0, mymelody: 0, chococat: 0 } }
+            ]
+        },
+        {
+            text: "你希望别人如何形容你？",
+            options: [
+                { text: "善良温柔", scores: { helloKitty: 3, mymelody: 3, melody: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 2, pekkle: 1, keroppi: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "有趣幽默", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, littleTwinStars: 2, cinnamoroll: 2, mymelody: 1, helloKitty: 1, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "聪明可靠", scores: { chococat: 3, tuxedosam: 2, helloKitty: 2, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, pekkle: 1, keroppi: 1, pompompurin: 0, melody: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "酷酷的，有个性", scores: { kuromi: 3, badtzmaru: 3, chococat: 1, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, pompompurin: 0, pekkle: 0, keroppi: 0, tuxedosam: 0, melody: 0 } }
+            ]
+        },
+        {
+            text: "你更向往哪种生活？",
+            options: [
+                { text: "宁静乡村，种花养宠", scores: { melody: 3, cinnamoroll: 2, mymelody: 2, littleTwinStars: 2, tuxedosam: 2, pekkle: 1, keroppi: 1, helloKitty: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "繁华都市，充满机遇", scores: { kuromi: 2, badtzmaru: 2, chococat: 2, pompompurin: 2, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, pekkle: 1, keroppi: 1, melody: 0 } },
+                { text: "到处旅行，自由自在", scores: { pekkle: 3, keroppi: 3, littleTwinStars: 2, cinnamoroll: 2, pompompurin: 2, helloKitty: 1, mymelody: 1, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "宅家舒适，不用出门", scores: { badtzmaru: 3, melody: 2, cinnamoroll: 2, littleTwinStars: 2, tuxedosam: 1, pekkle: 1, keroppi: 1, helloKitty: 0, mymelody: 0, pompompurin: 0, chococat: 0, kuromi: 0 } }
+            ]
+        },
+        {
+            text: "你最喜欢的休闲活动？",
+            options: [
+                { text: "做手工、画画", scores: { melody: 3, littleTwinStars: 2, cinnamoroll: 2, mymelody: 2, tuxedosam: 2, pekkle: 1, keroppi: 1, helloKitty: 1, chococat: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "和朋友逛街拍照", scores: { pompompurin: 2, pekkle: 2, keroppi: 2, littleTwinStars: 2, cinnamoroll: 2, helloKitty: 2, mymelody: 2, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "玩游戏、看动漫", scores: { badtzmaru: 3, kuromi: 2, chococat: 2, pompompurin: 1, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, pekkle: 1, keroppi: 1, helloKitty: 0, mymelody: 0, melody: 0 } },
+                { text: "运动、健身", scores: { keroppi: 3, pekkle: 2, pompompurin: 2, tuxedosam: 2, chococat: 1, helloKitty: 1, mymelody: 1, cinnamoroll: 1, littleTwinStars: 1, melody: 0, kuromi: 0, badtzmaru: 0 } }
+            ]
+        },
+        {
+            text: "你更在意别人的看法吗？",
+            options: [
+                { text: "非常在意，会努力让大家都喜欢", scores: { mymelody: 3, helloKitty: 3, melody: 2, cinnamoroll: 2, tuxedosam: 2, pekkle: 1, keroppi: 1, littleTwinStars: 1, pompompurin: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "不太在意，做自己最重要", scores: { kuromi: 3, badtzmaru: 3, chococat: 2, pompompurin: 1, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0, melody: 0 } },
+                { text: "看情况，分人", scores: { chococat: 2, tuxedosam: 2, littleTwinStars: 2, cinnamoroll: 2, pekkle: 2, keroppi: 2, helloKitty: 1, mymelody: 1, melody: 1, pompompurin: 1, kuromi: 1, badtzmaru: 1 } }
+            ]
+        },
+        {
+            text: "你觉得自己更像哪种动物？",
+            options: [
+                { text: "兔子，温柔可爱", scores: { mymelody: 3, helloKitty: 2, melody: 2, cinnamoroll: 1, littleTwinStars: 1, pekkle: 1, keroppi: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0, chococat: 0, tuxedosam: 0 } },
+                { text: "猫咪，独立高冷", scores: { helloKitty: 3, chococat: 2, kuromi: 2, badtzmaru: 1, mymelody: 0, melody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0, pompompurin: 0 } },
+                { text: "狗狗，热情忠诚", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, cinnamoroll: 1, littleTwinStars: 1, tuxedosam: 1, helloKitty: 0, mymelody: 0, melody: 0, kuromi: 0, badtzmaru: 0, chococat: 0 } },
+                { text: "仓鼠，呆萌治愈", scores: { cinnamoroll: 3, littleTwinStars: 2, pekkle: 2, keroppi: 2, tuxedosam: 1, mymelody: 1, helloKitty: 1, melody: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0, chococat: 0 } }
+            ]
+        },
+        {
+            text: "你的口头禅可能是？",
+            options: [
+                { text: "好可爱呀！", scores: { mymelody: 3, helloKitty: 3, melody: 2, cinnamoroll: 2, littleTwinStars: 2, pekkle: 2, keroppi: 2, pompompurin: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "哼，我才不在乎呢", scores: { kuromi: 3, badtzmaru: 3, chococat: 1, pompompurin: 0, helloKitty: 0, mymelody: 0, cinnamoroll: 0, littleTwinStars: 0, tuxedosam: 0, pekkle: 0, keroppi: 0, melody: 0 } },
+                { text: "一起玩吧！", scores: { pompompurin: 3, pekkle: 2, keroppi: 2, littleTwinStars: 2, cinnamoroll: 2, helloKitty: 1, mymelody: 1, melody: 1, tuxedosam: 1, chococat: 0, kuromi: 0, badtzmaru: 0 } },
+                { text: "让我想想...", scores: { chococat: 3, tuxedosam: 2, littleTwinStars: 2, cinnamoroll: 2, helloKitty: 1, mymelody: 1, melody: 1, pekkle: 1, keroppi: 1, pompompurin: 0, kuromi: 0, badtzmaru: 0 } }
+            ]
+        }
+    ];
+
+    // 三丽鸥角色库（12个经典角色）
+    const characters = {
+        helloKitty: { name: "Hello Kitty", title: "永远的可爱女孩", icon: "🐱🎀", desc: "你像Hello Kitty一样温柔善良，充满爱心。你珍视友谊，喜欢帮助他人，是大家心中的小太阳。适合从事教育、公益、艺术相关领域。", traits: ["温柔", "友善", "乐观", "治愈"] },
+        mymelody: { name: "My Melody", title: "梦幻小兔", icon: "🐰🌸", desc: "你像My Melody一样纯真甜美，喜欢一切可爱的事物。你善解人意，总是带给别人温暖。适合幼教、设计、手作等创意工作。", traits: ["纯真", "甜美", "体贴", "浪漫"] },
+        kuromi: { name: "Kuromi", title: "叛逆甜心", icon: "🖤🎀", desc: "你像Kuromi一样外表酷酷、内心柔软。你喜欢独特的东西，有点小叛逆但非常重感情。适合潮流设计、音乐、自媒体等个性领域。", traits: ["个性", "率真", "独立", "有趣"] },
+        cinnamoroll: { name: "Cinnamoroll", title: "云上小天使", icon: "🐶☁️", desc: "你像大耳狗一样软萌治愈，拥有让人放松的魔力。你爱幻想，喜欢简单快乐的生活。适合插画、烘焙、宠物相关行业。", traits: ["治愈", "温柔", "爱幻想", "友善"] },
+        pompompurin: { name: "Pompompurin", title: "布丁狗", icon: "🐶🍮", desc: "你像布丁狗一样憨厚可爱，是朋友中的开心果。你喜欢美食和悠闲时光，总能带给周围人欢乐。适合餐饮、活动策划、娱乐行业。", traits: ["憨厚", "开朗", "吃货", "可靠"] },
+        badtzmaru: { name: "Badtz-Maru", title: "酷企鹅", icon: "🐧😎", desc: "你像酷企鹅一样有点小拽，但内心善良。你有自己的想法，不喜欢被约束。适合创意、创业、潮流艺术。", traits: ["叛逆", "幽默", "聪明", "独立"] },
+        littleTwinStars: { name: "Little Twin Stars", title: "星之双子", icon: "⭐✨", desc: "你像双子星一样充满梦幻和灵气。你爱星空、爱幻想，有着浪漫的艺术气息。适合插画、音乐、摄影、旅行博主。", traits: ["梦幻", "浪漫", "灵动", "艺术"] },
+        chococat: { name: "Chococat", title: "巧克力猫", icon: "🐱🍫", desc: "你像巧克力猫一样聪明机灵，好奇心强。你热爱知识和科技，总能发现新事物。适合IT、科研、教育、写作。", traits: ["聪明", "好奇", "敏锐", "有条理"] },
+        tuxedosam: { name: "Tuxedo Sam", title: "绅士企鹅", icon: "🐧🎩", desc: "你像山姆企鹅一样优雅有礼，注重细节。你做事认真，有责任感，是值得信赖的伙伴。适合管理、金融、服务行业。", traits: ["优雅", "礼貌", "稳重", "细心"] },
+        pekkle: { name: "Pekkle", title: "快乐小鸭", icon: "🐤🎈", desc: "你像Pekkle一样活泼开朗，喜欢冒险和新鲜事物。你充满好奇心，总能发现生活中的乐趣。适合旅游、运动、销售、自媒体。", traits: ["活泼", "乐观", "爱冒险", "好奇"] },
+        keroppi: { name: "Keroppi", title: "元气青蛙", icon: "🐸🍀", desc: "你像大眼蛙一样充满活力，热爱户外和运动。你乐于助人，是朋友中的行动派。适合体育、教育、户外活动策划。", traits: ["活力", "热心", "积极", "勇敢"] },
+        melody: { name: "Melody", title: "梦幻旋律", icon: "🐰🎵", desc: "你像Melody一样温柔细腻，喜欢音乐和艺术。你内心敏感，善于用情感感染他人。适合音乐、写作、心理咨询。", traits: ["感性", "艺术", "温柔", "细腻"] }
+    };
+
+    let userSelections = new Array(questions.length).fill(null);
+    let currentIndex = 0;
+    let testActive = false;
+    let testCompleted = false;
+    const dynamicContainer = document.getElementById("dynamicContent");
+    const mainContent = document.getElementById("mainContent");
+    const introOverlay = document.getElementById("introOverlay");
+
+    // 复制文字内容实现无缝滚动
+    const rollingTextDiv = document.getElementById("rollingText");
+    if (rollingTextDiv) {
+        const originalText = rollingTextDiv.innerText;
+        rollingTextDiv.innerText = originalText + " · " + originalText;
+    }
+
+    document.getElementById("startIntroBtn").addEventListener("click", () => {
+        introOverlay.classList.add("hide");
+        mainContent.style.opacity = "1";
+        startTest();
+    });
+
+    function startTest() {
+        userSelections.fill(null);
+        currentIndex = 0;
+        testActive = true;
+        testCompleted = false;
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        if (!testActive || testCompleted) return;
+        const q = questions[currentIndex];
+        const selectedIdx = userSelections[currentIndex];
+        const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const isSelected = (selectedIdx === idx);
+            optionsHtml += `
+                <div class="option-item ${isSelected ? 'selected' : ''}" data-opt-index="${idx}">
+                    <span class="option-prefix">${String.fromCharCode(65 + idx)}.</span>
+                    <span>${escapeHtml(opt.text)}</span>
+                </div>
+            `;
+        });
+        const html = `
+            <div class="fade-in">
+                <div class="quiz-header">
+                    <div class="progress-track"><div class="progress-fill" style="width:${progressPercent}%;"></div></div>
+                    <div class="q-counter"><i class="far fa-question-circle"></i> ${currentIndex + 1}/${questions.length}</div>
+                </div>
+                <div class="question-text">${escapeHtml(q.text)}</div>
+                <div class="options-list" id="optionsList">${optionsHtml}</div>
+                <div class="nav-buttons">
+                    <button class="btn" id="prevBtn" ${currentIndex === 0 ? 'disabled style="opacity:0.5;"' : ''}><i class="fas fa-arrow-left"></i> 上一题</button>
+                    <button class="btn btn-primary" id="nextBtn">${currentIndex === questions.length - 1 ? '查看结果' : '下一题'}</button>
+                </div>
+            </div>
+        `;
+        dynamicContainer.innerHTML = html;
+        document.querySelectorAll('.option-item').forEach(optDiv => {
+            optDiv.addEventListener('click', () => {
+                const idx = parseInt(optDiv.dataset.optIndex);
+                userSelections[currentIndex] = idx;
+                renderQuestion();
+            });
+        });
+        document.getElementById("prevBtn")?.addEventListener("click", goPrev);
+        document.getElementById("nextBtn")?.addEventListener("click", goNext);
+    }
+
+    function goPrev() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function goNext() {
+        if (userSelections[currentIndex] === null) {
+            showToast("请选择一个选项，魔法才会生效哦 🎀");
+            return;
+        }
+        if (currentIndex === questions.length - 1) {
+            if (userSelections.every(v => v !== null)) {
+                testActive = false;
+                testCompleted = true;
+                computeAndShowResult();
+            } else {
+                showToast("请完成所有题目，找到你的三丽鸥伙伴！");
+            }
+        } else {
+            currentIndex++;
+            renderQuestion();
+        }
+    }
+
+    function showToast(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.cssText = 'position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:#e85d8b; color:white; padding:10px 20px; border-radius:40px; font-size:0.8rem; z-index:1000;';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+
+    function computeCharacterResult() {
+        let scores = {};
+        for (let key in characters) scores[key] = 0;
+        for (let i = 0; i < questions.length; i++) {
+            const selectedIdx = userSelections[i];
+            const optionScores = questions[i].options[selectedIdx].scores;
+            for (let char in optionScores) {
+                scores[char] += optionScores[char];
+            }
+        }
+        let maxChar = null, maxScore = -1;
+        for (let char in scores) {
+            if (scores[char] > maxScore) {
+                maxScore = scores[char];
+                maxChar = char;
+            }
+        }
+        return maxChar;
+    }
+
+    function computeAndShowResult() {
+        const charKey = computeCharacterResult();
+        const character = characters[charKey];
+        const traitsHtml = character.traits.map(t => `<span class="trait-badge"><i class="fas fa-heart"></i> ${t}</span>`).join('');
+        const resultHtml = `
+            <div class="result-section">
+                <div class="character-icon">${character.icon}</div>
+                <div class="character-name">${character.name}</div>
+                <div style="font-size:1rem; color:#b35d7c;">${character.title}</div>
+                <div class="character-desc">
+                    <p>${character.desc}</p>
+                    <div class="traits">${traitsHtml}</div>
+                </div>
+                <div style="margin-top:1rem;">
+                    <button class="restart-btn" id="restartBtn"><i class="fas fa-redo-alt"></i> 重新测试</button>
+                
+            </div>
+        `;
+        dynamicContainer.innerHTML = resultHtml;
+        document.getElementById("restartBtn")?.addEventListener("click", resetToWelcome);
+    }
+
+    function resetToWelcome() {
+        userSelections.fill(null);
+        currentIndex = 0;
+        testActive = false;
+        testCompleted = false;
+        dynamicContainer.innerHTML = `
+            <div class="welcome-container" style="text-align:center; padding:2rem;">
+                <div style="font-size:3rem;">🎀✨</div>
+               
+                <button class="start-btn" id="resetStartBtn" style="background:#e85d8b; color:white; border:none; padding:0.6rem 1.5rem; border-radius:2rem;"><i class="fas fa-heart"></i> 开始测试</button>
+            </div>
+        `;
+        document.getElementById("resetStartBtn")?.addEventListener("click", startTest);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+    }
+
+    mainContent.style.opacity = "0";
+</script>
+</body>
+</html>
